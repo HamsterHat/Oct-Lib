@@ -6,6 +6,7 @@ import arc.scene.ui.layout.Table;
 import mindustry.Vars;
 import mindustry.gen.Building;
 import mindustry.gen.Icon;
+import mindustry.gen.Sounds;
 import mindustry.ui.Styles;
 import mindustry.world.Block;
 import mindustry.world.meta.BuildVisibility;
@@ -28,10 +29,10 @@ public class SoundplayBlock extends Block {
         String fallbackPath = soundFile + "_en";
 
         Sound localized = Vars.tree.loadSound(localizedPath);
-        if (localized != null && localized != Sound.none) return localized;
+        if (localized != null && localized != Sounds.none) return localized;
 
         Sound fallback = Vars.tree.loadSound(fallbackPath);
-        if (fallback != null && fallback != Sound.none) return fallback;
+        if (fallback != null && fallback != Sounds.none) return fallback;
 
         throw new RuntimeException("Missing sound: " + localizedPath + " / " + fallbackPath);
     }
