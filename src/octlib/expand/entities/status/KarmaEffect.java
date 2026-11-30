@@ -19,12 +19,12 @@ public class KarmaEffect extends StatusEffect {
     public void update(Unit unit, StatusEntry entry) {
         super.update(unit, entry);
         
-        float calculatedDamage = unit.maxHealth * percentDamage * Time.delta;
+        float calculatedDamage = unit.type.maxHealth * percentDamage * Time.delta;
 
         if (unit.health <= karmaFloor || (unit.health - calculatedDamage) <= karmaFloor) {
             unit.health(karmaFloor);
         } else {
-            unit.damage(calculatedDamage);
+            unit.damagePierce(calculatedDamage);
         }
     }
 }

@@ -1,5 +1,5 @@
 name: "octlib"
 displayName: "Octopus Defence Library"
 main: "octlib.OctLib"
-version: 1.3
+version: 1.7
 minGameVersion: 159

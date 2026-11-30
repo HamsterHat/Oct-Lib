@@ -15,6 +15,9 @@ import octlib.expand.entities.abilities.*;
 import octlib.expand.blocks.defence.*;
 import octlib.expand.entities.status.*;
 import octlib.content.*;
+import octlib.expand.blocks.distribution.*;
+import octlib.expand.blocks.lore.*;
+import octlib.expand.entities.effects.*;
 
 import static arc.Core.app;
 
@@ -38,6 +41,14 @@ public class OctLib extends Mod{
         ClassMap.classes.put("InfinityAbility", InfinityAbility.class);
         ClassMap.classes.put("ModeTurret", ModeTurret.class);
         ClassMap.classes.put("OverheatTurret", OverheatTurret.class);
+        ClassMap.classes.put("SharingWall", SharingWall.class);
+        ClassMap.classes.put("LoweringWall", LoweringWall.class);
+        ClassMap.classes.put("StructuredWall", StructuredWall.class);
+        ClassMap.classes.put("SharingConveyor", SharingConveyor.class);
+        ClassMap.classes.put("NoteBlock", NoteBlock.class);
+        ClassMap.classes.put("SoundplayBlock", SoundplayBlock.class);
+        ClassMap.classes.put("FramesEffect", FramesEffect.class);
+
     }
 
     /*@Override

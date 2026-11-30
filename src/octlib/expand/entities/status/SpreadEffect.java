@@ -10,10 +10,12 @@ import mindustry.entities.units.StatusEntry;
 public class SpreadEffect extends StatusEffect {
     public float spreadRadius = 5f;
     public float spreadInterval = 60f;
+    public float falloff = 0.9f;
     public boolean spreadSingle = true;
     public Effect spreadEffect = Fx.plasticburn;
     public boolean spreadAllies = true;
     public boolean spreadEnemies = false;
+
 
     public SpreadEffect(String name) {
         super(name);
@@ -24,7 +26,7 @@ public class SpreadEffect extends StatusEffect {
         super.update(unit, entry);
         
         if (entry.time % spreadInterval < 1f) {
-            final float nextTime = entry.time * 0.9f;
+            final float nextTime = entry.time * falloff;
 
             if (spreadSingle) {
                 Unit u = Units.closest(null, unit.x, unit.y, unit.hitSize + spreadRadius, un -> {
