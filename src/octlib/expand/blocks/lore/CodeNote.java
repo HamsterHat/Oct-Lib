@@ -48,18 +48,15 @@ public class CodeNote extends NoteBlock {
 
         @Override
         public void damage(float amount) {
-            if (!dead) {
-                this.kill();
+            try {
+                if (!dead) {
+                    this.kill();
+                }
+            } catch (Exception ignored) {
+                // no
             }
+
         }
 
-
-
-        @Override
-        public void onDeconstructed(Unit builder) {
-            if (!dead) {
-                this.kill();
-            }
-        }
     }
 }
