@@ -48,6 +48,8 @@ public class OctLib extends Mod{
         ClassMap.classes.put("NoteBlock", NoteBlock.class);
         ClassMap.classes.put("SoundplayBlock", SoundplayBlock.class);
         ClassMap.classes.put("FramesEffect", FramesEffect.class);
+        ClassMap.classes.put("CodeNote", CodeNote.class);
+        ClassMap.classes.put("GlitchedNote", GlitchedNote.class);
 
     }
 
