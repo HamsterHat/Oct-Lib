@@ -6,6 +6,9 @@ import arc.math.Mathf;
 import mindustry.entities.Effect;
 import mindustry.gen.Bullet;
 import mindustry.graphics.Drawf;
+import mindustry.gen.Bullet;
+import mindustry.gen.Unit;
+
 
 public class CodeNote extends NoteBlock {
     public Color sparkColor = Color.valueOf("66e3ff");
