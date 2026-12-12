@@ -1,11 +1,18 @@
 package octlib;
 
 import arc.Events;
+import arc.util.Time;
+import mindustry.Vars;
+import mindustry.game.EventType;
+import mindustry.game.EventType.Trigger;
+import mindustry.gen.Groups;
+import mindustry.mod.*;
+import mindustry.world.Tile;
 import octlib.expand.blocks.energy.*;
+import octlib.expand.blocks.environment.*;
+import octlib.expand.blocks.interfaces.Explodeable;
 import octlib.expand.entities.bullets.*;
 import octlib.expand.entities.units.UnderwaterUnitType;
-import mindustry.game.EventType;
-import mindustry.mod.*;
 import octlib.expand.ui.*;
 import octlib.expand.blocks.campaign.RocketControlCenter;
 import octlib.expand.blocks.campaign.RocketLaunchPad;
@@ -21,12 +28,13 @@ import octlib.expand.entities.effects.*;
 
 import static arc.Core.app;
 
-public class OctLib extends Mod{
+public class OctLib extends Mod {
+
     public static RocketLaunchDialog rocketLaunch;
 
-    public OctLib(){
+    public OctLib() {
         /*Events.on(EventType.FileTreeInitEvent.class, e ->
-                app.post(OctLibShaders::load)
+            app.post(OctLibShaders::load)
         );*/
         ClassMap.classes.put("TempGenerator", TempGenerator.class);
         ClassMap.classes.put("BlackHoleBulletType", BlackHoleBulletType.class);
@@ -50,17 +58,38 @@ public class OctLib extends Mod{
         ClassMap.classes.put("FramesEffect", FramesEffect.class);
         ClassMap.classes.put("CodeNote", CodeNote.class);
         ClassMap.classes.put("GlitchedNote", GlitchedNote.class);
-
+        ClassMap.classes.put("ExplodeableFloor", ExplodeableFloor.class);
+        ClassMap.classes.put("ExplodeableStaticWall", ExplodeableStaticWall.class);
     }
 
-    /*@Override
-    public void init(){
+    @Override
+    public void init() {
         super.init();
-        CustomStyles.load();
-    }*/
+
+        Events.run(Trigger.update, () -> {
+            if (!Vars.state.isPlaying()) return;
+
+            Groups.fire.each(fire -> {
+                Tile t = fire.tile;
+                if (t == null) return;
+
+                if (t.block() instanceof Explodeable wall) wall.update(t);
+                if (t.floor() instanceof Explodeable floor) floor.update(t);
+            });
+
+            Groups.puddle.each(puddle -> {
+                Tile t = puddle.tile;
+                if (t == null || puddle.liquid == null) return;
+
+                if (t.block() instanceof Explodeable wall) wall.checkLiquidIgnition(t, puddle.liquid);
+                if (t.floor() instanceof Explodeable floor) floor.checkLiquidIgnition(t, puddle.liquid);
+            });
+        });
+    }
+
 
     @Override
-    public void loadContent(){
+    public void loadContent() {
         // OctLibLogic.init();
         OctoStatuses.load();
     }
