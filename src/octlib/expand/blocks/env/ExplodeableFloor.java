@@ -40,9 +40,7 @@ public class ExplodeableFloor extends Floor implements Explodeable {
     public Effect effect = Fx.none;
     public float effectChance = 0.002f;
 
-    public float minStepMass = -1f;
-    public float stepDamageMultiplier = 0.005f;
-    public boolean stepDamagePierce = true;
+
 
 
     public ExplodeableFloor(String name) {
@@ -71,18 +69,7 @@ public class ExplodeableFloor extends Floor implements Explodeable {
     }
 
 
-    @Override
-    public void unitOn(Tile tile, Unit unit) {
-        super.unitOn(tile, unit);
 
-        if (minStepMass >= 0f && !unit.isFlying() && !unit.hovering() && unit.mass() >= minStepMass) {
-            float dmg = unit.mass() * stepDamageMultiplier * arc.util.Time.delta;
-            if (dmg > 0f) {
-                if (stepDamagePierce) damagePierce(tile, dmg);
-                else damage(tile, dmg);
-            }
-        }
-    }
 
     @Override public BulletType destroyBullet() { return destroyBullet; }
     @Override public Effect destroyEffect() { return destroyEffect; }
