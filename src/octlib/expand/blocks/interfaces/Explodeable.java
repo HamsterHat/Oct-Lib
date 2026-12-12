@@ -34,6 +34,7 @@ public interface Explodeable {
     float chainDamage();
     float chainRadius();
     float chainDelay();
+    float chainChance();
     boolean chainPierce();
 
     default float durability(Tile tile) {
@@ -123,6 +124,8 @@ public interface Explodeable {
                     if ((dx == 0 && dy == 0) || (dx * dx + dy * dy > r2)) continue;
                     Tile other = tile.nearby(dx, dy);
                     if (other == null) continue;
+                    if (!Mathf.chance(chainChance())) continue;
+
 
                     Time.run(chainDelay(), () -> {
                         if (!Vars.state.isPlaying()) return;
