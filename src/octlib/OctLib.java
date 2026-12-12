@@ -1,20 +1,16 @@
 package octlib;
 
 import arc.Events;
-import arc.util.Time;
 import mindustry.Vars;
-import mindustry.game.EventType;
 import mindustry.game.EventType.Trigger;
+import mindustry.gen.Fire;
 import mindustry.gen.Groups;
+import mindustry.gen.Puddle;
 import mindustry.mod.*;
 import mindustry.world.Tile;
 import octlib.expand.blocks.energy.*;
 import octlib.expand.blocks.env.*;
-import mindustry.gen.Firec;
-import mindustry.gen.Groups;
-import mindustry.gen.Puddlec;
-import mindustry.world.Tile;
-import octlib.expand.blocks.interfaces.*;
+import octlib.expand.blocks.interfaces.Explodeable;
 import octlib.expand.entities.bullets.*;
 import octlib.expand.entities.units.UnderwaterUnitType;
 import octlib.expand.ui.*;
@@ -29,8 +25,6 @@ import octlib.content.*;
 import octlib.expand.blocks.distribution.*;
 import octlib.expand.blocks.lore.*;
 import octlib.expand.entities.effects.*;
-
-import static arc.Core.app;
 
 public class OctLib extends Mod {
 
@@ -74,24 +68,22 @@ public class OctLib extends Mod {
             if (!Vars.state.isPlaying()) return;
 
             Groups.sync.each(e -> {
-                if (e instanceof Firec fire) {
-                    Tile t = fire.tile();
+                if (e instanceof Fire fire) {
+                    Tile t = fire.tileOn();
                     if (t == null) return;
 
                     if (t.block() instanceof Explodeable wall) wall.update(t);
                     if (t.floor() instanceof Explodeable floor) floor.update(t);
-                } else if (e instanceof Puddlec puddle) {
-                    Tile t = puddle.tile();
-                    if (t == null || puddle.liquid() == null) return;
+                } else if (e instanceof Puddle puddle) {
+                    Tile t = puddle.tileOn();
+                    if (t == null || puddle.liquid == null) return;
 
-                    if (t.block() instanceof Explodeable wall) wall.checkLiquidIgnition(t, puddle.liquid());
-                    if (t.floor() instanceof Explodeable floor) floor.checkLiquidIgnition(t, puddle.liquid());
+                    if (t.block() instanceof Explodeable wall) wall.checkLiquidIgnition(t, puddle.liquid);
+                    if (t.floor() instanceof Explodeable floor) floor.checkLiquidIgnition(t, puddle.liquid);
                 }
             });
         });
     }
-
-
 
     @Override
     public void loadContent() {
