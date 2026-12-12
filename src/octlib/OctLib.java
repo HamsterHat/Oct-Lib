@@ -69,7 +69,7 @@ public class OctLib extends Mod {
         Events.run(Trigger.update, () -> {
             if (!Vars.state.isPlaying()) return;
 
-            Groups.fire.each(fire -> {
+            Groups.fires.each(fire -> {
                 Tile t = fire.tile;
                 if (t == null) return;
 
@@ -77,7 +77,7 @@ public class OctLib extends Mod {
                 if (t.floor() instanceof Explodeable floor) floor.update(t);
             });
 
-            Groups.puddle.each(puddle -> {
+            Groups.puddles.each(puddle -> {
                 Tile t = puddle.tile;
                 if (t == null || puddle.liquid == null) return;
 
