@@ -27,6 +27,7 @@ public class ExplodeableStaticWall extends StaticWall implements Explodeable {
     public float chainDamage = 80f;
     public float chainRadius = 1.5f;
     public float chainDelay = 5f;
+    public float chainChance = 1f;
     public boolean chainPierce = false;
 
     public ExplodeableStaticWall(String name) {
@@ -53,5 +54,6 @@ public class ExplodeableStaticWall extends StaticWall implements Explodeable {
     @Override public float chainDamage() { return chainDamage; }
     @Override public float chainRadius() { return chainRadius; }
     @Override public float chainDelay() { return chainDelay; }
+    @Override public float chainChance() { return chainChance; }
     @Override public boolean chainPierce() { return chainPierce; }
 }
