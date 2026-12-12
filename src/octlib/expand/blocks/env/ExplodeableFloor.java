@@ -9,7 +9,9 @@ import mindustry.entities.bullet.BulletType;
 import mindustry.world.Block;
 import mindustry.world.Tile;
 import mindustry.world.blocks.environment.Floor;
+import mindustry.gen.*;
 import octlib.expand.blocks.interfaces.*;
+
 
 public class ExplodeableFloor extends Floor implements Explodeable {
     public BulletType destroyBullet = null;
@@ -37,6 +39,11 @@ public class ExplodeableFloor extends Floor implements Explodeable {
     public Effect effect = Fx.none;
     public float effectChance = 0.002f;
 
+    public float minStepMass = -1f;
+    public float stepDamageMultiplier = 0.005f;
+    public boolean stepDamagePierce = true;
+
+
     public ExplodeableFloor(String name) {
         super(name);
         saveData = true;
@@ -60,6 +67,20 @@ public class ExplodeableFloor extends Floor implements Explodeable {
             Puddles.deposit(tile, liquidDrop, liquidAmount);
         }
         Explodeable.super.explode(tile);
+    }
+
+
+    @Override
+    public void unitOn(Tile tile, Unit unit) {
+        super.unitOn(tile, unit);
+
+        if (minStepMass >= 0f && !unit.isFlying() && !unit.hovering() && unit.mass() >= minStepMass) {
+            float dmg = unit.mass() * stepDamageMultiplier * arc.util.Time.delta;
+            if (dmg > 0f) {
+                if (stepDamagePierce) damagePierce(tile, dmg);
+                else damage(tile, dmg);
+            }
+        }
     }
 
     @Override public BulletType destroyBullet() { return destroyBullet; }
