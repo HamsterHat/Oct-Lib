@@ -10,7 +10,11 @@ import mindustry.mod.*;
 import mindustry.world.Tile;
 import octlib.expand.blocks.energy.*;
 import octlib.expand.blocks.env.*;
-import octlib.expand.blocks.interfaces.Explodeable;
+import mindustry.gen.Firec;
+import mindustry.gen.Groups;
+import mindustry.gen.Puddlec;
+import mindustry.world.Tile;
+import octlib.expand.blocks.interfaces.*;
 import octlib.expand.entities.bullets.*;
 import octlib.expand.entities.units.UnderwaterUnitType;
 import octlib.expand.ui.*;
@@ -69,23 +73,24 @@ public class OctLib extends Mod {
         Events.run(Trigger.update, () -> {
             if (!Vars.state.isPlaying()) return;
 
-            Groups.fires.each(fire -> {
-                Tile t = fire.tile;
-                if (t == null) return;
+            Groups.sync.each(e -> {
+                if (e instanceof Firec fire) {
+                    Tile t = fire.tile();
+                    if (t == null) return;
 
-                if (t.block() instanceof Explodeable wall) wall.update(t);
-                if (t.floor() instanceof Explodeable floor) floor.update(t);
-            });
+                    if (t.block() instanceof Explodeable wall) wall.update(t);
+                    if (t.floor() instanceof Explodeable floor) floor.update(t);
+                } else if (e instanceof Puddlec puddle) {
+                    Tile t = puddle.tile();
+                    if (t == null || puddle.liquid() == null) return;
 
-            Groups.puddles.each(puddle -> {
-                Tile t = puddle.tile;
-                if (t == null || puddle.liquid == null) return;
-
-                if (t.block() instanceof Explodeable wall) wall.checkLiquidIgnition(t, puddle.liquid);
-                if (t.floor() instanceof Explodeable floor) floor.checkLiquidIgnition(t, puddle.liquid);
+                    if (t.block() instanceof Explodeable wall) wall.checkLiquidIgnition(t, puddle.liquid());
+                    if (t.floor() instanceof Explodeable floor) floor.checkLiquidIgnition(t, puddle.liquid());
+                }
             });
         });
     }
+
 
 
     @Override
