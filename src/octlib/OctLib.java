@@ -9,7 +9,7 @@ import mindustry.gen.Groups;
 import mindustry.mod.*;
 import mindustry.world.Tile;
 import octlib.expand.blocks.energy.*;
-import octlib.expand.blocks.environment.*;
+import octlib.expand.blocks.env.*;
 import octlib.expand.blocks.interfaces.Explodeable;
 import octlib.expand.entities.bullets.*;
 import octlib.expand.entities.units.UnderwaterUnitType;
