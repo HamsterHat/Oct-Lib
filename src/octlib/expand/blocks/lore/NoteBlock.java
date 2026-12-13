@@ -23,6 +23,7 @@ import mindustry.ui.Styles;
 import mindustry.ui.dialogs.BaseDialog;
 import mindustry.world.Block;
 import mindustry.world.meta.BuildVisibility;
+import octlib.expand.blocks.lore.NoteBlock.DissolvingNoteElement;
 
 public class NoteBlock extends Block {
     public String noteFile = "my-mod-note";
@@ -160,13 +161,14 @@ public class NoteBlock extends Block {
                 return;
             }
 
-            Draw.flush();
-            shader.configure(region, progress, parsedDissolveColor1, parsedDissolveColor2, id * 13.37f);
-            Draw.shader(shader);
-            super.draw();
-            Draw.flush();
-            Draw.shader();
+            Draw.draw(Draw.z(), () -> {
+                shader.configure(region, progress, parsedDissolveColor1, parsedDissolveColor2, id * 42f);
+                Draw.shader(shader);
+                super.draw();
+                Draw.shader();
+            });
         }
+
 
         @Override
         public void buildConfiguration(Table table) {
