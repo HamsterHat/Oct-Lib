@@ -13,6 +13,7 @@ import mindustry.type.Liquid;
 import mindustry.world.Block;
 import mindustry.world.Tile;
 import mindustry.world.blocks.environment.Floor;
+import mindustry.game.Team;
 
 public interface Explodeable {
     BulletType destroyBullet();
@@ -36,6 +37,8 @@ public interface Explodeable {
     float chainDelay();
     float chainChance();
     boolean chainPierce();
+
+    final Team bulletsTeam = Team.get(128);
 
     default float durability(Tile tile) {
         return tile.extraData == 0 ? maxDurability() : Float.intBitsToFloat(tile.extraData);
@@ -92,7 +95,7 @@ public interface Explodeable {
         }
 
         if (destroyBullet() != null) {
-            destroyBullet().create(null, tile.team(), wx, wy, 0f);
+            destroyBullet().create(null, bulletsTeam, wx, wy, 0f);
         }
 
         if (explosiveness() > 0f || flammability() > 0f || charge() > 0f) {

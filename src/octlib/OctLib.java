@@ -54,10 +54,9 @@ public class OctLib extends Mod {
         ClassMap.classes.put("NoteBlock", NoteBlock.class);
         ClassMap.classes.put("SoundplayBlock", SoundplayBlock.class);
         ClassMap.classes.put("FramesEffect", FramesEffect.class);
-        ClassMap.classes.put("CodeNote", CodeNote.class);
-        ClassMap.classes.put("GlitchedNote", GlitchedNote.class);
         ClassMap.classes.put("ExplodeableFloor", ExplodeableFloor.class);
         ClassMap.classes.put("ExplodeableStaticWall", ExplodeableStaticWall.class);
+        ClassMap.classes.put("ExplodeablesDamagingExplosionBulletType", ExplodeablesDamagingExplosionBulletType.class);
     }
 
     @Override
@@ -65,7 +64,7 @@ public class OctLib extends Mod {
         super.init();
 
         Events.run(Trigger.update, () -> {
-            if (!Vars.state.isPlaying()) return;
+            if (!Vars.state.isPlaying() || Vars.state.isPaused()) return;
 
             Groups.sync.each(e -> {
                 if (e instanceof Fire fire) {
@@ -73,16 +72,17 @@ public class OctLib extends Mod {
                     if (t == null) return;
 
                     if (t.block() instanceof Explodeable wall) wall.update(t);
-                    if (t.floor() instanceof Explodeable floor) floor.update(t);
+                    else if (t.floor() instanceof Explodeable floor) floor.update(t);
                 } else if (e instanceof Puddle puddle) {
                     Tile t = puddle.tileOn();
                     if (t == null || puddle.liquid == null) return;
 
                     if (t.block() instanceof Explodeable wall) wall.checkLiquidIgnition(t, puddle.liquid);
-                    if (t.floor() instanceof Explodeable floor) floor.checkLiquidIgnition(t, puddle.liquid);
+                    else if (t.floor() instanceof Explodeable floor) floor.checkLiquidIgnition(t, puddle.liquid);
                 }
             });
         });
+
     }
 
     @Override
