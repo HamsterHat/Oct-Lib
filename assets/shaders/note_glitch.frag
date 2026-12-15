@@ -16,36 +16,73 @@ float hash21(vec2 p) {
 }
 
 void main() {
-    vec2 uvSpan = max(u_uvBounds.zw - u_uvBounds.xy, vec2(0.0001));
-    vec2 localUv = clamp((v_texCoords - u_uvBounds.xy) / uvSpan, 0.0, 1.0);
-    vec2 sampleUv = v_texCoords;
+    vec2 uvMin = min(u_uvBounds.xy, u_uvBounds.zw);
+    vec2 uvMax = max(u_uvBounds.xy, u_uvBounds.zw);
+    vec2 uvSpan = max(uvMax - uvMin, vec2(0.0001));
+    vec2 localUv = clamp((v_texCoords - uvMin) / uvSpan, 0.0, 1.0);
 
+
+    vec2 safeSeed = fract(vec2(u_seed * 0.0173, u_seed * 0.0319)) * 64.0;
+    float seed1D = safeSeed.x;
     float p = clamp(u_progress, 0.0, 1.0);
-    float row = floor(localUv.y * 28.0);
-    float jitter = hash21(vec2(row + u_seed, floor(u_time * 16.0)));
-    if (jitter > 1.0 - p * 0.45) {
-        float shift = (hash21(vec2(row, u_time)) - 0.5) * 0.08 * p;
-        sampleUv.x = clamp(sampleUv.x + shift, u_uvBounds.x, u_uvBounds.z);
+    float tStep = mod(floor(u_time * 18.0), 256.0);
+
+    vec2 sampleLocal = localUv;
+
+    float band = floor(localUv.y * 14.0);
+    float bandRand = hash21(vec2(band + seed1D, tStep));
+    if (bandRand > 1.0 - p * 0.55) {
+        float bigShift = (hash21(vec2(band, tStep + 3.1)) - 0.5) * 0.16 * p;
+        sampleLocal.x = fract(sampleLocal.x + bigShift);
     }
 
-    vec4 tex = texture2D(u_texture, sampleUv) * v_color;
+    float line = floor(localUv.y * 64.0);
+    float lineRand = hash21(vec2(line + seed1D * 1.7, tStep * 2.0));
+    if (lineRand > 1.0 - p * 0.7) {
+        float microShift = (hash21(vec2(line, tStep + 9.4)) - 0.5) * 0.06 * p;
+        sampleLocal.x = clamp(sampleLocal.x + microShift, 0.0, 1.0);
+    }
+
+    float splitOffset = 0.018 * p * step(0.45, hash21(vec2(tStep, seed1D)));
+    vec2 uvR = uvMin + clamp(sampleLocal + vec2(splitOffset, 0.0), 0.0, 1.0) * uvSpan;
+    vec2 uvG = uvMin + sampleLocal * uvSpan;
+    vec2 uvB = uvMin + clamp(sampleLocal - vec2(splitOffset, 0.0), 0.0, 1.0) * uvSpan;
+
+    vec4 baseTex = texture2D(u_texture, uvG) * v_color;
+    float r = texture2D(u_texture, uvR).r * v_color.r;
+    float b = texture2D(u_texture, uvB).b * v_color.b;
+    vec4 tex = vec4(r, baseTex.g, b, baseTex.a);
+
     if (tex.a <= 0.01) discard;
 
-    vec2 grid = floor(localUv * 32.0);
-    vec2 cellLocal = fract(localUv * 32.0);
-    float rnd = hash21(grid + u_seed);
-    float flick = hash21(grid + floor(u_time * 12.0));
+    vec2 macroGrid = floor(localUv * 16.0);
+    vec2 microGrid = floor(localUv * 48.0);
+    vec2 microLocal = fract(localUv * 48.0);
 
-    if (rnd < p * 0.95) discard;
+    float macroRnd = hash21(macroGrid + safeSeed);
+    float microRnd = hash21(microGrid + safeSeed * 2.3);
+    float burst = hash21(macroGrid + tStep * 0.37);
 
-    if (flick < p * 0.28) {
-        tex.rgb = mix(u_color1.rgb, u_color2.rgb, step(0.5, rnd));
+    float decayMap = macroRnd * 0.62 + microRnd * 0.38;
+    float threshold = p * 1.08;
+    float diff = decayMap - threshold;
+
+    if (diff < 0.0) discard;
+
+    if (burst < p * 0.35) {
+        float colPick = step(0.5, hash21(microGrid + tStep));
+        tex.rgb = mix(u_color1.rgb, u_color2.rgb, colPick);
     }
 
-    if (rnd < p * 0.95 + 0.14) {
-        float pxMask = step(0.15, cellLocal.x) * step(0.15, cellLocal.y);
-        tex.rgb = mix(u_color2.rgb, u_color1.rgb, pxMask);
+    if (diff < 0.14) {
+        float t = 1.0 - (diff / 0.14);
+        float pxBox = step(0.12, microLocal.x) * step(0.12, microLocal.y);
+        vec3 glitchCol = mix(u_color2.rgb, u_color1.rgb, pxBox * step(0.35, microRnd));
+        tex.rgb = mix(tex.rgb, glitchCol, smoothstep(0.0, 0.4, t));
     }
+
+    float scanline = 0.88 + 0.12 * sin(localUv.y * 180.0 + mod(u_time, 62.83) * 30.0);
+    tex.rgb *= mix(1.0, scanline, p * 0.8);
 
     gl_FragColor = tex;
 }
