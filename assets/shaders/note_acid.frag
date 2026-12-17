@@ -1,3 +1,5 @@
+#define HIGHP
+
 varying vec4 v_color;
 varying vec2 v_texCoords;
 
@@ -10,10 +12,14 @@ uniform vec4 u_color2;
 uniform vec4 u_uvBounds;
 
 float hash21(vec2 p) {
+    p = mod(p, 289.0);
     p = fract(p * vec2(234.34, 435.345));
     p += dot(p, p + 34.23);
     return fract(p.x * p.y);
 }
+
+
+
 
 float valueNoise(vec2 p) {
     vec2 i = floor(p);
